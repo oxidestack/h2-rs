@@ -1,0 +1,47 @@
+[package]
+name = "h2database"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0 OR EPL-1.0"
+description = "A port of the H2 Database Engine 2.3.230 storage (MVStore file format), faithful to the files H2 writes"
+publish = false
+
+[dependencies]
+# aes: the AES block cipher of ENCRYPT / DECRYPT (org.h2.security.AES is plain AES-128).
+aes = "0.8"
+fancy-regex = "0.14"
+# flate2 with the C `zlib` backend: java.util.zip.Deflater is stock zlib, and only stock zlib compresses byte for byte
+# as it does (miniz_oxide, zlib-rs, libflate, deflate all differ). libz-sys builds static there.
+flate2 = { version = "1", default-features = false, features = ["zlib"] }
+libc = "0.2"
+libm = "0.2"
+# hmac, pbkdf2: SHA256.getPBKDF2 (H2's file encryption derives its AES key with PBKDF2-HMAC-SHA256).
+hmac = "0.12"
+# icu_collator, icu_locale_core: the locale collations of SET COLLATION (CLDR, under H2's names and strengths).
+icu_collator = "2.4"
+icu_locale_core = "2"
+md-5 = "0.10"
+# parking_lot: the reentrant lock of a database shared by the TCP server's connection threads (engine::shared).
+parking_lot = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+sha1 = "0.10"
+sha2 = "0.10"
+sha3 = "0.10"
+
+[features]
+# fault-injection: MvStore::open_on_file and mvstore::store::StoreFile, a file layer for tests (H2's FilePathUnstable
+# and FilePathReorderWrites, docs/upstream-tests.md area 11). Off in every build but this crate's own tests.
+fault-injection = []
+
+[dev-dependencies]
+tempfile = "3"
+# the crate's own tests switch the feature on
+h2database = { path = ".", features = ["fault-injection"] }
+
+# The test and dev builds (what CI's `cargo test` compiles) optimise this crate: the pinned
+# TestMvccMultiThreaded.testConcurrentUpdate waits for row locks under H2's 50 ms LOCK_TIMEOUT and fails when a debug
+# build spends more CPU per statement than H2 (0.40 ms against 0.12 ms). Dependencies keep
+# the default; overflow checks and debug assertions stay on, so semantics do not change. Only this manifest's profile
+# applies in this workspace: a crate depending on h2database uses its own profiles.
+[profile.dev.package.h2database]
+opt-level = 3

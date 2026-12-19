@@ -1,0 +1,50 @@
+{
+  "realm": "imp2",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "operator"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "all"
+    }
+  ],
+  "users": [
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.org",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "operator"
+      ],
+      "groups": [
+        "/all"
+      ],
+      "firstName": "Carol",
+      "lastName": "Danvers"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "cli",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "cli-secret",
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "*"
+      ]
+    }
+  ]
+}

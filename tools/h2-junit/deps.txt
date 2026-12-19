@@ -1,0 +1,10 @@
+# The compile dependencies of H2 2.3.230's test sources (tests/fixtures/h2-junit) and of the harness agent, at the
+# versions upstream/h2/pom.xml:41-49 names: Maven Central path, SHA-256. tools/h2-junit/fetch-deps downloads them into
+# a directory (tests/h2_junit.rs: target/h2-junit/deps) and checks each hash; none is committed or shipped.
+# ASM (BSD-3-Clause): TestKeywords; the agent rewrites test classes with it.
+org/ow2/asm/asm/9.5/asm-9.5.jar b62e84b5980729751b0458c534cf1366f727542bb8d158621335682a460f0353
+# JTS (EPL-2.0 or EDL-1.0): TestSpatial, TestGeometryUtils.
+org/locationtech/jts/jts-core/1.19.0/jts-core-1.19.0.jar dbb8644cf324123d06c27aa982f570811e10b4cb1f2aef893b00de237d33efc0
+# Servlet APIs: TestWeb, TestJakartaWeb (TestAll references them; the harness does not run them).
+javax/servlet/javax.servlet-api/4.0.1/javax.servlet-api-4.0.1.jar 83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60
+jakarta/servlet/jakarta.servlet-api/5.0.0/jakarta.servlet-api-5.0.0.jar 33d3a5bda82c7d2f1b898685faa954f1fc34f7b0ae5c2f6ccc6d051e8a10973b

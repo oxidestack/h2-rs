@@ -1,0 +1,415 @@
+{
+  "realm": "imp",
+  "enabled": true,
+  "displayName": "Imported realm",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 600,
+  "ssoSessionIdleTimeout": 1800,
+  "eventsEnabled": true,
+  "eventsExpiration": 3600,
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "LOGOUT",
+    "CODE_TO_TOKEN"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "de",
+    "ru"
+  ],
+  "defaultLocale": "en",
+  "smtpServer": {
+    "host": "smtp.example.org",
+    "port": "25",
+    "from": "kc@example.org",
+    "fromDisplayName": "Keycloak"
+  },
+  "attributes": {
+    "frontendUrl": "http://localhost:8080",
+    "custom.attr": "value"
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "reader",
+        "description": "Reads things",
+        "attributes": {
+          "scope": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "name": "writer",
+        "description": "Writes things"
+      },
+      {
+        "name": "editor",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "reader",
+            "writer"
+          ],
+          "client": {
+            "portal": [
+              "manage"
+            ]
+          }
+        }
+      }
+    ],
+    "client": {
+      "portal": [
+        {
+          "name": "manage",
+          "description": "Manage the portal"
+        },
+        {
+          "name": "view",
+          "composite": false
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "company",
+      "attributes": {
+        "kind": [
+          "root"
+        ]
+      },
+      "realmRoles": [
+        "reader"
+      ],
+      "subGroups": [
+        {
+          "name": "eng",
+          "attributes": {
+            "cost": [
+              "a",
+              "b"
+            ]
+          },
+          "realmRoles": [
+            "writer"
+          ],
+          "subGroups": [
+            {
+              "name": "backend"
+            }
+          ]
+        },
+        {
+          "name": "ops",
+          "clientRoles": {
+            "portal": [
+              "view"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "partners"
+    }
+  ],
+  "defaultRole": {
+    "name": "default-roles-imp",
+    "composite": true,
+    "composites": {
+      "realm": [
+        "offline_access",
+        "uma_authorization"
+      ]
+    }
+  },
+  "defaultGroups": [
+    "/partners"
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.org",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Liddell",
+      "attributes": {
+        "dept": [
+          "eng"
+        ],
+        "phones": [
+          "1",
+          "2"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "editor"
+      ],
+      "clientRoles": {
+        "portal": [
+          "view"
+        ]
+      },
+      "groups": [
+        "/company/eng",
+        "/partners"
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.org",
+      "firstName": "Bob",
+      "lastName": "Builder",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob",
+          "temporary": true
+        }
+      ],
+      "requiredActions": [
+        "UPDATE_PASSWORD"
+      ],
+      "groups": [
+        "/company/ops"
+      ]
+    },
+    {
+      "username": "service-account-portal",
+      "enabled": true,
+      "serviceAccountClientId": "portal",
+      "realmRoles": [
+        "reader"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "portal",
+      "name": "Portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "portal-secret",
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "http://localhost/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "client.secret.creation.time": "1700000000"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "portal",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "spa",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true
+    },
+    {
+      "clientId": "rs",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "rs-secret",
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": true,
+      "authorizationSettings": {
+        "allowRemoteResourceManagement": true,
+        "policyEnforcementMode": "ENFORCING",
+        "decisionStrategy": "UNANIMOUS",
+        "resources": [
+          {
+            "name": "doc",
+            "type": "urn:rs:doc",
+            "ownerManagedAccess": false,
+            "attributes": {
+              "k": [
+                "v"
+              ]
+            },
+            "uris": [
+              "/doc/*"
+            ],
+            "scopes": [
+              {
+                "name": "read"
+              },
+              {
+                "name": "write"
+              }
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "name": "readers",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "roles": "[{\"id\":\"reader\",\"required\":false}]"
+            }
+          },
+          {
+            "name": "doc-read",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "resources": "[\"doc\"]",
+              "scopes": "[\"read\"]",
+              "applyPolicies": "[\"readers\"]"
+            }
+          }
+        ],
+        "scopes": [
+          {
+            "name": "read"
+          },
+          {
+            "name": "write"
+          }
+        ]
+      }
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "upstream",
+      "providerId": "oidc",
+      "enabled": true,
+      "trustEmail": false,
+      "storeToken": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "clientId": "kc",
+        "clientSecret": "s3cret",
+        "authorizationUrl": "https://idp.example.org/auth",
+        "tokenUrl": "https://idp.example.org/token",
+        "defaultScope": "openid",
+        "syncMode": "IMPORT"
+      }
+    }
+  ],
+  "identityProviderMappers": [
+    {
+      "name": "dept",
+      "identityProviderAlias": "upstream",
+      "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+      "config": {
+        "syncMode": "INHERIT",
+        "claim": "dept",
+        "user.attribute": "dept"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "custom browser",
+      "description": "copy",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false
+        },
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "imp-hmac",
+        "providerId": "hmac-generated",
+        "subComponents": {},
+        "config": {
+          "priority": [
+            "150"
+          ],
+          "algorithm": [
+            "HS256"
+          ],
+          "secretSize": [
+            "32"
+          ],
+          "enabled": [
+            "true"
+          ],
+          "active": [
+            "true"
+          ]
+        }
+      }
+    ]
+  },
+  "organizationsEnabled": true
+}

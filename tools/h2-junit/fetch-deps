@@ -1,0 +1,26 @@
+#!/bin/sh
+# Downloads the jars tools/h2-junit/deps.txt lists from Maven Central into <dir> (once; a present jar with the right
+# hash is kept) and verifies each SHA-256. Exits non-zero on a download or hash failure.
+#
+#   tools/h2-junit/fetch-deps <dir>
+set -eu
+dir=${1:?usage: tools/h2-junit/fetch-deps <dir>}
+manifest=$(dirname "$0")/deps.txt
+repo=${H2RS_MAVEN_REPO:-https://repo1.maven.org/maven2}
+mkdir -p "$dir"
+sha256() {
+    if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+grep -v '^#' "$manifest" | while read -r path hash; do
+    [ -n "$path" ] || continue
+    jar=$dir/${path##*/}
+    if [ -f "$jar" ] && [ "$(sha256 "$jar")" = "$hash" ]; then continue; fi
+    curl -sSfL --retry 3 -o "$jar.part" "$repo/$path"
+    actual=$(sha256 "$jar.part")
+    if [ "$actual" != "$hash" ]; then
+        echo "fetch-deps: $path: SHA-256 $actual, expected $hash" >&2
+        rm -f "$jar.part"
+        exit 1
+    fi
+    mv "$jar.part" "$jar"
+done

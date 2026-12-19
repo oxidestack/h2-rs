@@ -1,0 +1,45 @@
+== admin token (password grant, admin-cli)
+POST /realms/master/protocol/openid-connect/token -> 200
+== admin reads
+GET /admin/realms -> 200
+GET /admin/realms/master -> 200
+GET /admin/realms/master/clients -> 200
+GET /admin/realms/master/users -> 200
+GET /admin/realms/master/roles -> 200
+GET /admin/serverinfo -> 200
+== the startup import happened
+GET /admin/realms -> 200
+GET /admin/realms/imp -> 200
+GET /admin/realms/imp2 -> 200
+GET /admin/realms/imp/clients -> 200
+GET /admin/realms/imp/users -> 200
+GET /admin/realms/imp/groups -> 200
+GET /admin/realms/imp/roles -> 200
+GET /admin/realms/imp/identity-provider/instances -> 200
+GET /admin/realms/imp/client-scopes -> 200
+== tokens for imported users and clients
+POST /realms/imp/protocol/openid-connect/token -> 200
+GET /realms/imp/protocol/openid-connect/userinfo -> 200
+POST /realms/imp/protocol/openid-connect/token -> 200
+POST /realms/imp/protocol/openid-connect/token -> 400
+POST /realms/imp2/protocol/openid-connect/token -> 200
+== an organization and a client scope created through the API
+POST /admin/realms/imp/organizations -> 201
+POST /admin/realms/imp/client-scopes -> 201
+== partial import into a running server, partial export
+POST /admin/realms/imp/partialImport -> 500
+POST /admin/realms/imp/partial-export?exportClients=true&exportGroupsAndRoles=true -> 200
+== stop Keycloak, export from the same database
+== kc.sh export all realms to a directory
+kc.sh export --dir /opt/keycloak/data/export-dir -> exit 0
+2026-11-22 09:43:07,094 INFO  [org.keycloak.exportimport.dir.DirExportProvider] (main) Exporting into directory /opt/keycloak/data/export-dir
+2026-11-22 09:43:07,694 INFO  [org.keycloak.services] (main) KC-SERVICES0035: Export finished successfully
+== kc.sh export all realms to a file
+kc.sh export --file /opt/keycloak/data/export.json -> exit 0
+2026-11-22 09:43:24,413 INFO  [org.keycloak.exportimport.singlefile.SingleFileExportProvider] (main) Exporting model into file /opt/keycloak/data/export.json
+2026-11-22 09:43:26,663 INFO  [org.keycloak.services] (main) KC-SERVICES0035: Export finished successfully
+== kc.sh export one realm, a file per user
+kc.sh export --dir /opt/keycloak/data/export-imp --realm imp --users different_files --users-per-file 1 -> exit 0
+2026-11-22 09:43:45,355 INFO  [org.keycloak.exportimport.dir.DirExportProvider] (main) Exporting into directory /opt/keycloak/data/export-imp
+2026-11-22 09:43:45,642 INFO  [org.keycloak.services] (main) KC-SERVICES0035: Export finished successfully
+== clean stop

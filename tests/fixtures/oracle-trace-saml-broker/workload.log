@@ -1,0 +1,145 @@
+== admin token (password grant, admin-cli)
+POST /realms/master/protocol/openid-connect/token -> 200
+== admin reads
+GET /admin/realms -> 200
+GET /admin/realms/master -> 200
+GET /admin/realms/master/clients -> 200
+GET /admin/realms/master/users -> 200
+GET /admin/realms/master/roles -> 200
+GET /admin/serverinfo -> 200
+== realm ida (SAML client, OIDC client for the broker), a user
+POST /admin/realms -> 201
+POST /admin/realms/ida/users -> 201
+POST /admin/realms/ida/clients -> 201
+== SAML client: created through the API, mappers, descriptors
+POST /admin/realms/ida/clients -> 201
+GET /admin/realms/ida/clients?clientId=urn:sp1 -> 200
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6 -> 200
+POST /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/protocol-mappers/models -> 201
+POST /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/protocol-mappers/models -> 201
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/protocol-mappers/models -> 200
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/installation/providers/saml-idp-descriptor -> 404
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/installation/providers/saml-sp-descriptor -> 200
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/installation/providers/keycloak-saml -> 200
+GET /realms/ida/protocol/saml/descriptor -> 200
+GET /realms/ida/.well-known/openid-configuration -> 200
+== SAML client created from an entity descriptor
+POST /admin/realms/ida/clients-initial-access -> 200
+POST /realms/ida/clients-registrations/saml2-entity-descriptor -> 201
+GET /admin/realms/ida/clients?clientId=urn:sp2 -> 200
+== SAML login, IdP-initiated
+GET http://127.0.0.1:32770/realms/ida/protocol/saml/clients/sp1 -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+SAMLResponse issuer/assertion present: 1
+== SAML login, SP-initiated (redirect binding)
+GET http://127.0.0.1:32770/realms/ida/protocol/saml -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+GET http://127.0.0.1:32770/realms/ida/protocol/saml -> 200
+== SAML login, SP-initiated (POST binding), unknown client
+POST http://127.0.0.1:32770/realms/ida/protocol/saml -> 302
+GET http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+GET http://127.0.0.1:32770/realms/ida/protocol/saml -> 400
+== SAML logout (SP-initiated LogoutRequest, redirect binding)
+GET http://127.0.0.1:32770/realms/ida/protocol/saml -> 200
+GET http://127.0.0.1:32770/realms/ida/protocol/openid-connect/logout -> 200
+GET /admin/realms/ida/users?username=una&exact=true -> 200
+GET /admin/realms/ida/users/b0499e1a-ba99-4342-b232-799e2d4dd37a/sessions -> 200
+POST /admin/realms/ida/users/b0499e1a-ba99-4342-b232-799e2d4dd37a/logout -> 204
+GET /admin/realms/ida/clients/b64de849-67eb-4d90-8837-dded71cec8c6/user-sessions -> 200
+GET /admin/realms/ida/events?type=LOGIN -> 200
+GET /admin/realms/ida/admin-events -> 200
+POST /realms/master/protocol/openid-connect/token -> 200
+== realm idb: OIDC identity provider pointing at realm ida, mappers
+POST /admin/realms -> 201
+POST /admin/realms/idb/clients -> 201
+POST /admin/realms/idb/identity-provider/instances -> 201
+GET /admin/realms/idb/identity-provider/instances/ida -> 200
+GET /admin/realms/idb/identity-provider/instances -> 200
+POST /admin/realms/idb/identity-provider/import-config -> 200
+POST /admin/realms/idb/identity-provider/instances/ida/mappers -> 201
+POST /admin/realms/idb/roles -> 201
+POST /admin/realms/idb/identity-provider/instances/ida/mappers -> 201
+GET /admin/realms/idb/identity-provider/instances/ida/mappers -> 200
+GET /admin/realms/idb/authentication/flows -> 200
+GET /realms/idb/.well-known/openid-configuration -> 200
+== first broker login: the user is created in idb and linked
+GET http://127.0.0.1:32770/realms/idb/protocol/openid-connect/auth -> 200
+GET http://127.0.0.1:32770/realms/idb/broker/ida/login -> 303
+GET http://127.0.0.1:32770/realms/ida/protocol/openid-connect/auth -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 302
+GET http://127.0.0.1:32770/realms/idb/broker/ida/endpoint -> 302
+GET http://127.0.0.1:32770/realms/idb/login-actions/first-broker-login -> 302
+GET http://127.0.0.1:32770/realms/idb/broker/after-first-broker-login -> 302
+brokered code present: 1
+POST /realms/idb/protocol/openid-connect/token -> 200
+GET /realms/idb/protocol/openid-connect/userinfo -> 200
+POST /realms/master/protocol/openid-connect/token -> 200
+== the brokered user, its link and roles; stored IdP token
+GET /admin/realms/idb/users?username=una&exact=true -> 200
+GET /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c -> 200
+GET /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c/federated-identity -> 200
+GET /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c/role-mappings -> 200
+GET /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c/sessions -> 200
+GET /realms/idb/broker/ida/token -> 200
+== second login through the existing link (a new browser)
+GET http://127.0.0.1:32770/realms/idb/protocol/openid-connect/auth -> 200
+GET http://127.0.0.1:32770/realms/idb/broker/ida/login -> 303
+GET http://127.0.0.1:32770/realms/ida/protocol/openid-connect/auth -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 302
+GET http://127.0.0.1:32770/realms/idb/broker/ida/endpoint -> 302
+POST /realms/idb/protocol/openid-connect/token -> 200
+== a failed broker login (wrong password at the IdP), an unknown alias, a disabled IdP
+GET http://127.0.0.1:32770/realms/idb/protocol/openid-connect/auth -> 200
+GET http://127.0.0.1:32770/realms/idb/broker/ida/login -> 303
+GET http://127.0.0.1:32770/realms/ida/protocol/openid-connect/auth -> 200
+POST http://127.0.0.1:32770/realms/ida/login-actions/authenticate -> 200
+GET http://127.0.0.1:32770/realms/idb/broker/nope/login -> 302
+GET http://127.0.0.1:32770/realms/idb/login-actions/authenticate -> 200
+PUT /admin/realms/idb/identity-provider/instances/ida -> 204
+GET /admin/realms/idb/identity-provider/instances/ida -> 200
+== admin: link and unlink a federated identity, delete the user, delete the IdP and mappers
+DELETE /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c/federated-identity/ida -> 204
+POST /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c/federated-identity/ida -> 204
+DELETE /admin/realms/idb/users/ac135d5c-bd7e-468f-8115-33c7f251309c -> 204
+DELETE /admin/realms/idb/identity-provider/instances/ida -> 204
+POST /realms/master/protocol/openid-connect/token -> 200
+== realm off: short lifetimes; offline tokens; the scheduled cleanup removes the sessions
+POST /admin/realms -> 201
+GET /admin/realms/off -> 200
+POST /admin/realms/off/clients-initial-access -> 200
+POST /admin/realms/off/clients -> 201
+POST /admin/realms/off/users -> 201
+POST /admin/realms/off/users -> 201
+POST /admin/realms/off/users -> 201
+POST /realms/off/protocol/openid-connect/token -> 200
+POST /realms/off/protocol/openid-connect/token -> 200
+POST /realms/off/protocol/openid-connect/token -> 200
+GET /admin/realms/off/users?username=ox1&exact=true -> 200
+GET /admin/realms/off/clients?clientId=off-app -> 200
+GET /admin/realms/off/users/6063f86f-ea0b-4652-821f-670c7708bad4/offline-sessions/9c47d934-5109-49cd-a591-c0667defa60e -> 200
+GET /admin/realms/off/users/6063f86f-ea0b-4652-821f-670c7708bad4/consents -> 200
+GET /admin/realms/off/client-session-stats -> 200
+POST /realms/off/protocol/openid-connect/token -> 200
+== ox2's offline token is refreshed within the idle timeout (keeps its session), ox1 and ox3 are left to expire
+POST /realms/off/protocol/openid-connect/token -> 200
+POST /realms/off/protocol/openid-connect/token -> 200
+POST /realms/master/protocol/openid-connect/token -> 200
+GET /admin/realms/off/client-session-stats -> 200
+POST /realms/off/protocol/openid-connect/token -> 400
+POST /realms/off/protocol/openid-connect/token -> 400
+POST /realms/off/protocol/openid-connect/token -> 200
+GET /admin/realms/off/users/6063f86f-ea0b-4652-821f-670c7708bad4/offline-sessions/x -> 404
+== past the offline maximum lifespan the refreshed session goes too
+POST /realms/off/protocol/openid-connect/token -> 200
+POST /realms/off/protocol/openid-connect/token -> 400
+POST /realms/master/protocol/openid-connect/token -> 200
+GET /admin/realms/off/client-session-stats -> 200
+GET /admin/realms/off/sessions -> 404
+== deletes
+POST /realms/master/protocol/openid-connect/token -> 200
+DELETE /admin/realms/off -> 204
+DELETE /admin/realms/idb -> 204
+DELETE /admin/realms/ida -> 204
+== clean stop

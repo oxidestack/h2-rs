@@ -1,0 +1,110 @@
+#!/bin/sh
+# Prints how much of H2 2.3.230's own test suites passes on h2-rs, from one `cargo test` run:
+# TestScript's per-file results and TOTAL (tests/h2_scripts.rs copies them to $H2RS_SCRIPTS_TALLY), and for each JUnit
+# class ported to Rust tests (tests/upstream-methods.txt) its ported/total upstream methods and how many pass, and for
+# each JUnit class run unmodified through the networked harness (tests/h2_junit.rs copies its lines to
+# $H2RS_JUNIT_TALLY) its methods run on h2-rs out of those it declares and how many pass.
+#
+#   tools/upstream-tallies <cargo test output> [<h2_scripts coverage file>] [<manifest>] [<h2_junit tally file>]
+#
+# `make test` (CI's `test` job) runs it after `cargo test`. It exits 1 only when the manifest names a Rust test that a
+# binary which ran does not have; failing tests are cargo's exit code, not this one's. POSIX sh and awk only.
+set -u
+log=${1:?usage: tools/upstream-tallies <cargo test output> [<coverage file>] [<manifest>]}
+coverage=${2:-target/tally/h2-scripts-coverage.txt}
+manifest=${3:-tests/upstream-methods.txt}
+junit=${4:-target/tally/h2-junit.txt}
+
+echo
+echo "==== H2 2.3.230's own tests on h2-rs (tools/upstream-tallies)"
+if [ -f "$coverage" ]; then
+    echo "TestScript per file (tests/h2_scripts.rs): statements passed pass|fail"
+    grep -v '^#' "$coverage"
+    total=$(sed -n 's/^# TOTAL //p' "$coverage")
+else
+    total="no result: h2_scripts_coverage did not finish"
+fi
+echo "==== Summary"
+echo "TestScript: $total"
+echo "==== JUnit classes run networked against h2-rs (tests/h2_junit.rs; docs/upstream-tests.md section 3)"
+if [ -f "$junit" ]; then
+    cat "$junit"
+else
+    echo "no result: upstream_junit_classes_networked did not finish"
+fi
+echo "==== JUnit classes ported to Rust tests (tests/upstream-methods.txt)"
+
+awk -v manifest="$manifest" '
+function snake(m,    i, c, out) {
+    out = ""
+    for (i = 1; i <= length(m); i++) {
+        c = substr(m, i, 1)
+        if (c ~ /[A-Z]/) out = out "_" tolower(c); else out = out c
+    }
+    return out
+}
+function flush(    line) {
+    if (cls == "") return
+    if (!(bin SUBSEP "ran" in st)) {
+        printf "%s: binary tests/%s.rs did not run, %d upstream methods\n", cls, bin, total
+        return
+    }
+    own = 0
+    for (k in st) {
+        split(k, kp, SUBSEP)
+        if (kp[1] == bin && kp[2] != "ran" && !((bin SUBSEP kp[2]) in used)) own++
+    }
+    printf "%s: ported %d/%d upstream methods, passing %d/%d; %d out of scope, %d not ported; %d h2-rs tests of its own [tests/%s.rs]\n", \
+        cls, ported, total, pass, ported, out, total - ported - out, own, bin
+    if (failing != "") printf "  failing:%s\n", failing
+    if (missing != "") printf "  not ported:%s\n", missing
+}
+FNR == 1 { file++ }
+file == 1 {
+    gsub(/\033\[[0-9;]*m/, "")
+    if ($1 == "Running") {
+        bin = ($2 == "unittests") ? $3 : $2
+        sub(/^.*\//, "", bin); sub(/\.rs$/, "", bin)
+        st[bin SUBSEP "ran"] = 1
+    } else if ($1 == "Doc-tests") {
+        bin = "doc-tests"
+    } else if ($1 == "test" && $3 == "...") {
+        s = $4; sub(/,$/, "", s)
+        st[bin SUBSEP $2] = s
+    }
+    next
+}
+/^#/ || NF == 0 { next }
+$1 == "class" {
+    flush()
+    cls = $2; bin = $4; total = ported = pass = out = 0; failing = missing = ""
+    next
+}
+{
+    m = $1; total++
+    if ($2 == "out") { out++; next }
+    n = 0
+    if ($2 == "=") {
+        for (i = 3; i <= NF; i++) names[++n] = $i
+    } else if ((bin SUBSEP snake(m)) in st) {
+        names[++n] = snake(m)
+    }
+    if (n == 0) { missing = missing " " m; next }
+    ported++; ok = 1; list = ""
+    for (i = 1; i <= n; i++) {
+        used[bin SUBSEP names[i]] = 1
+        if (!((bin SUBSEP names[i]) in st)) {
+            if ((bin SUBSEP "ran") in st) {
+                printf "%s: %s maps %s to %s, which tests/%s.rs does not have (%s)\n", \
+                    FILENAME, cls, m, names[i], bin, "stale tests/upstream-methods.txt" > "/dev/stderr"
+                stale = 1
+            }
+            ok = 0
+        } else if (st[bin SUBSEP names[i]] != "ok") {
+            ok = 0; list = list " " names[i] "=" st[bin SUBSEP names[i]]
+        }
+    }
+    if (ok) pass++; else failing = failing " " m (list == "" ? "" : " (" substr(list, 2) ")")
+}
+END { flush(); exit stale }
+' "$log" "$manifest"

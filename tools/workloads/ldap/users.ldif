@@ -1,0 +1,186 @@
+dn: dc=keycloak,dc=org
+objectclass: dcObject
+objectclass: organization
+o: Keycloak
+dc: Keycloak
+
+dn: ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: People
+
+dn: ou=RealmRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: RealmRoles
+
+dn: ou=FinanceRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: FinanceRoles
+
+dn: ou=Groups,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: Groups
+
+dn: ou=FlatGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: FlatGroups
+
+dn: ou=BadGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: organizationalUnit
+ou: BadGroups
+
+dn: uid=jbrown,ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+objectclass: inetOrgPerson
+uid: jbrown
+cn: James
+sn: Brown
+mail: jbrown@keycloak.org
+userPassword: password
+
+dn: uid=bwilson,ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+objectclass: inetOrgPerson
+uid: bwilson
+cn: Bruce
+sn: Wilson
+mail: bwilson@keycloak.org
+userPassword: password
+
+dn: cn=ldap-user,ou=RealmRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: ldap-user
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+member: uid=bwilson,ou=People,dc=keycloak,dc=org
+
+dn: cn=ldap-admin,ou=RealmRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: ldap-admin
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+
+dn: cn=accountant,ou=FinanceRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: accountant
+member: uid=bwilson,ou=People,dc=keycloak,dc=org
+
+dn: cn=auditor,ou=FinanceRoles,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: auditor
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+
+dn: cn=g-top,ou=Groups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: g-top
+member: cn=g-mid,ou=Groups,dc=keycloak,dc=org
+description: top group
+
+dn: cn=g-mid,ou=Groups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: g-mid
+member: cn=g-leaf,ou=Groups,dc=keycloak,dc=org
+description: middle group
+
+dn: cn=g-leaf,ou=Groups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: g-leaf
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+description: leaf group
+
+dn: cn=g-solo,ou=Groups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: g-solo
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+
+dn: cn=f-one,ou=FlatGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: f-one
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+description: flat one
+
+dn: cn=f-two,ou=FlatGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: f-two
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+description: flat two
+
+dn: cn=b-parent1,ou=BadGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: b-parent1
+member: cn=b-child,ou=BadGroups,dc=keycloak,dc=org
+
+dn: cn=b-parent2,ou=BadGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: b-parent2
+member: cn=b-child,ou=BadGroups,dc=keycloak,dc=org
+
+dn: cn=b-child,ou=BadGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: b-child
+member: uid=jbrown,ou=People,dc=keycloak,dc=org
+
+dn: uid=carol,ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+objectclass: inetOrgPerson
+uid: carol
+cn: Carol
+sn: Danvers
+mail: carol@keycloak.org
+postalCode: 10001
+street: Main 1
+userPassword: password
+
+dn: uid=dave,ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+objectclass: inetOrgPerson
+uid: dave
+cn: Dave
+sn: Lister
+sn: Rimmer
+mail: dave@keycloak.org
+postalCode: 20002
+postalCode: 30003
+userPassword: password
+
+dn: uid=erin,ou=People,dc=keycloak,dc=org
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+objectclass: inetOrgPerson
+uid: erin
+cn: Erin
+sn: Hunt
+userPassword: password
+
+dn: cn=f-three,ou=FlatGroups,dc=keycloak,dc=org
+objectclass: top
+objectclass: groupOfNames
+cn: f-three
+member: uid=carol,ou=People,dc=keycloak,dc=org
+member: uid=dave,ou=People,dc=keycloak,dc=org
+description: flat three

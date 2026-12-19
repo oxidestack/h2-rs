@@ -1,0 +1,4 @@
+# Verbatim or recorded files, which cannot be scrubbed: tools/public/public_check.py skips the built-in local-path and
+# internal-host patterns and the worklog rule for them. The denylist still applies. One `<glob>  # <reason>` per line;
+# `**` any path, `*` within a directory, a leading `!` takes a path back out (the last matching line wins).
+tests/fixtures/oracle-trace-authz/**  # HTTP traces recorded from a throwaway oracle server; a path of the UMA API ends in "ticket"

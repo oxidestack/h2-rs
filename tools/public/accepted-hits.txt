@@ -1,0 +1,2 @@
+src/util/zone_names.rs  93b87c2f1d6c97a701f7f0bc3df9bc5f8b7c80bf0d51a330c0e5948ba444fe9a  # a zone entry of the JDK zone-name table: verbatim data
+tests/fixtures/test-time-stamp-with-time-zone/zone-ids.txt  7bb2ce5e75a6e0133ebb2bea1e704dcd065379b633775ec1a9c30a8313b2a77a  # a zone entry of the JDK zone-id list: verbatim data

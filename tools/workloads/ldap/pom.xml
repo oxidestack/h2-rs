@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The `ldap` scenario sidecar's classpath: upstream's own embedded ApacheDS directory, the one its LDAP
+     tests start (util/embedded-ldap, LDAPEmbeddedServer), at the oracle's version. `mvn dependency:copy-dependencies`
+     puts the artifact and its runtime closure into target/dependency; see Dockerfile. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>keycloak-rs.fixtures</groupId>
+    <artifactId>ldap-sidecar</artifactId>
+    <version>26.5.3</version>
+    <packaging>pom</packaging>
+    <dependencies>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-util-embedded-ldap</artifactId>
+            <version>26.5.3</version>
+        </dependency>
+    </dependencies>
+</project>

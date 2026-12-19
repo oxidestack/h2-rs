@@ -1,0 +1,94 @@
+== admin token (password grant, admin-cli)
+POST /realms/master/protocol/openid-connect/token -> 200
+== admin reads
+GET /admin/realms -> 200
+GET /admin/realms/master -> 200
+GET /admin/realms/master/clients -> 200
+GET /admin/realms/master/users -> 200
+GET /admin/realms/master/roles -> 200
+GET /admin/serverinfo -> 200
+== realm with events enabled
+POST /admin/realms -> 201
+POST /admin/realms/grp/clients -> 201
+POST /admin/realms/grp/roles -> 201
+POST /admin/realms/grp/roles -> 201
+== group tree
+POST /admin/realms/grp/groups -> 201
+POST /admin/realms/grp/groups -> 201
+GET /admin/realms/grp/groups?search=company&exact=true -> 200
+GET /admin/realms/grp/groups?search=partners&exact=true -> 200
+POST /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/children -> 201
+POST /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/children -> 201
+GET /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/children -> 200
+POST /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/children -> 201
+PUT /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42 -> 204
+GET /admin/realms/grp/groups -> 200
+GET /admin/realms/grp/groups?briefRepresentation=false&first=0&max=10 -> 200
+GET /admin/realms/grp/groups?search=back -> 200
+GET /admin/realms/grp/groups?q=kind:team&populateHierarchy=true -> 200
+GET /admin/realms/grp/groups/count -> 200
+GET /admin/realms/grp/groups/count?search=e&top=true -> 200
+GET /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715 -> 200
+GET /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/children?briefRepresentation=false -> 200
+GET /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/children?first=0&max=5 -> 200
+== group role mappings
+GET /admin/realms/grp/roles/reader -> 200
+GET /admin/realms/grp/roles/writer -> 200
+POST /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/role-mappings/realm -> 204
+POST /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/role-mappings/realm -> 204
+GET /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/role-mappings -> 200
+GET /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/role-mappings/realm/composite -> 200
+== users and membership
+POST /admin/realms/grp/users -> 201
+GET /admin/realms/grp/users?username=alice&exact=true -> 200
+POST /admin/realms/grp/users -> 201
+GET /admin/realms/grp/users?username=bob&exact=true -> 200
+POST /admin/realms/grp/users -> 201
+GET /admin/realms/grp/users?username=carol&exact=true -> 200
+POST /admin/realms/grp/users -> 201
+GET /admin/realms/grp/users?username=dave&exact=true -> 200
+PUT /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42 -> 204
+PUT /admin/realms/grp/users/1facd04a-6370-4bb7-a675-fe1c2871da20/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42 -> 204
+PUT /admin/realms/grp/users/0851c0fb-7c89-4972-bf6b-170209169a0d/groups/7ba70289-36f0-4402-943b-4c46101bb715 -> 204
+PUT /admin/realms/grp/users/85d2461b-70de-4e69-9bae-6b54bb5b1bf0/groups/bc31e857-7ca2-490e-9b36-d7271ffb4a47 -> 204
+GET /admin/realms/grp/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42/members -> 200
+GET /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715/members?briefRepresentation=false&first=0&max=10 -> 200
+GET /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/groups -> 200
+GET /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/groups/count -> 200
+GET /admin/realms/grp/users?groupId=f57f89b6-6f87-4dc6-8b50-24ef6902be42 -> 200
+GET /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/role-mappings/realm/composite -> 200
+POST /admin/realms/grp/groups/bc31e857-7ca2-490e-9b36-d7271ffb4a47/children -> 400
+POST /admin/realms/grp/groups -> 409
+== logins, failures, offline tokens, sessions
+POST /realms/grp/protocol/openid-connect/token -> 200
+POST /realms/grp/protocol/openid-connect/token -> 401
+POST /realms/grp/protocol/openid-connect/token -> 401
+POST /realms/grp/protocol/openid-connect/token -> 200
+POST /realms/grp/protocol/openid-connect/token -> 200
+GET /admin/realms/grp/clients?clientId=app -> 200
+GET /admin/realms/grp/users/1facd04a-6370-4bb7-a675-fe1c2871da20/offline-sessions/40bfdd95-db03-475c-8472-637a48a323a3 -> 200
+GET /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/sessions -> 200
+GET /admin/realms/grp/client-session-stats -> 200
+GET /admin/realms/grp/users/1facd04a-6370-4bb7-a675-fe1c2871da20/consents -> 200
+POST /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/logout -> 204
+== events
+GET /admin/realms/grp/events -> 200
+GET /admin/realms/grp/events?type=LOGIN_ERROR&type=LOGIN&first=0&max=20 -> 200
+GET /admin/realms/grp/events?user=6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc&dateFrom=2020-01-01&client=app -> 200
+GET /admin/realms/grp/admin-events -> 200
+GET /admin/realms/grp/admin-events?operationTypes=CREATE&operationTypes=UPDATE&resourceTypes=GROUP&first=0&max=50 -> 200
+GET /admin/realms/grp/admin-events?resourcePath=groups/*&dateFrom=2020-01-01&dateTo=2099-01-01 -> 200
+GET /admin/realms/grp/events/config -> 200
+PUT /admin/realms/grp/events/config -> 204
+POST /admin/realms/grp/users/85d2461b-70de-4e69-9bae-6b54bb5b1bf0/execute-actions-email -> 404
+== partial export
+POST /admin/realms/grp/partial-export?exportClients=true&exportGroupsAndRoles=true -> 200
+== deletes
+DELETE /admin/realms/grp/users/6fb09ded-cad9-474f-b9b2-b2e98a7e0bdc/groups/f57f89b6-6f87-4dc6-8b50-24ef6902be42 -> 204
+DELETE /admin/realms/grp/groups/7ba70289-36f0-4402-943b-4c46101bb715 -> 204
+DELETE /admin/realms/grp/groups/bc31e857-7ca2-490e-9b36-d7271ffb4a47 -> 204
+DELETE /admin/realms/grp/events -> 204
+DELETE /admin/realms/grp/admin-events -> 204
+DELETE /admin/realms/grp/users/85d2461b-70de-4e69-9bae-6b54bb5b1bf0 -> 204
+DELETE /admin/realms/grp -> 204
+== clean stop

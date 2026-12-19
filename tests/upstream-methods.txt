@@ -1,0 +1,532 @@
+# H2 2.3.230 JUnit classes ported to Rust tests, for `tools/upstream-tallies` (run by `make test` and CI's `test` job).
+#
+#   class <Name> <path under upstream/h2/src/test/org/h2/test/> <cargo test binary>
+#   <upstream method>                    ported as the Rust test named by the convention testFooBar -> test_foo_bar,
+#                                        if the binary has one; otherwise not ported (yet)
+#   <upstream method> = <rust test>...   ported as these Rust tests (all must pass); a name missing from a binary
+#                                        that ran fails the tally, so a rename cannot hide a port
+#   <upstream method> out <reason>       out of scope, counted apart from failures
+#
+# A class's upstream methods are the distinct test* methods its test() reaches, in that order (overloads and test()
+# itself are not counted; docs/upstream-tests.md counts declarations, hence its higher figures). A Rust test in the
+# binary that ports no listed method is counted as h2-rs's own.
+
+class TestMVStore store/TestMVStore.java test_mvstore
+testRemoveMapRollback
+testProvidedFileStoreNotOpenedAndClosed out passes an OffHeapStore through Builder.fileStore; no pluggable or off-heap file store (docs/upstream-tests.md)
+testVolatileMap
+testEntrySet
+testCompressEmptyPage
+testCompressed
+testFileFormatExample
+testMaxChunkLength
+testCacheInfo out the page cache is not visible through h2-rs's MVStore API (docs/upstream-tests.md)
+testRollback
+testVersionsToKeep
+testVersionsToKeep2
+testRemoveMap
+testIsEmpty
+testOffHeapStorage out no off-heap store (docs/upstream-tests.md)
+testNewerWriteVersion
+testCompactFully
+testBackgroundExceptionListener
+testOldVersion
+testAtomicOperations
+testWriteBuffer
+testWriteDelay
+testEncryptedFile
+testFileFormatChange
+testRecreateMap
+testRenameMapRollback
+testCustomMapType out a test MVMap subclass (SequenceMap) plugged in through MVMap.Builder; a Java extension point, nothing in the file
+testCacheSize out the page cache is not visible through h2-rs's MVStore API (docs/upstream-tests.md)
+testConcurrentOpen
+testFileHeader
+testFileHeaderCorruption
+testIndexSkip
+testIndexSkipReverse
+testMinMaxNextKey
+testStoreVersion
+testIterateOldVersion
+testObjects out keys and values of mixed Java classes through ObjectDataType, which H2's database maps never use (TestObjectDataType, docs/upstream-tests.md)
+testExample
+testExampleMvcc
+testOpenStoreCloseLoop
+testVersion
+testTruncateFile
+testFastDelete
+testRollbackInMemory
+testRollbackStored
+testMeta
+testInMemory
+testLargeImport out the test's own RowDataType over ObjectDataType (TestMVStore.java:1629-1634), which H2's database maps never use
+testBtreeStore
+testCompact
+testCompactMapNotOpen
+testReuseSpace
+testRandom
+testKeyValueClasses
+testIterate
+testIterateReverse
+testCloseTwice out MvStore::close takes the store by value, so a second close does not compile
+testSimple
+testInvalidSettings out Builder.fileStore(OffHeapStore) with a file name; no pluggable or off-heap file store
+testLargerThan2G out returns unless config.big (TestMVStore.java:2036), which TestAll's ci run does not set
+
+class TestTransactionStore store/TestTransactionStore.java test_transaction_store
+testHCLFKey = test_hclf_key
+testConcurrentAddRemove = test_concurrent_add_remove
+testConcurrentAdd = test_concurrent_add
+testCountWithOpenTransactions
+testConcurrentUpdate
+testRepeatedChange
+testTransactionAge
+testGetModifiedMaps
+testKeyIterator
+testTwoPhaseCommit
+testSavepoint
+testConcurrentTransactionsReadCommitted
+testSingleConnection
+testCompareWithPostgreSQL out needs a PostgreSQL server (docs/upstream-tests.md)
+testStoreMultiThreadedReads = test_store_multi_threaded_reads
+testCommitAfterMapRemoval
+testDeadLock = test_dead_lock
+
+class TestDataUtils store/TestDataUtils.java data_utils
+testParse
+testWriteBuffer
+testEncodeLength
+testFletcher
+testMap
+testMapRandomized
+testMaxShortVarIntVarLong
+testVarIntVarLong
+testCheckValue
+testPagePos
+
+# test() runs testByteArray and testByteBuffer through test(int len) for each length.
+class TestCompress unit/TestCompress.java compress
+testVariableSizeInt out CompressTool's SQL-function framing, not part of the storage format (tests/compress.rs)
+testMultiThreaded out CompressTool's SQL-function framing, not part of the storage format (tests/compress.rs)
+testByteArray = test_lzf_round_trip test_deflate_round_trip
+testByteBuffer
+testVariableEnd
+testDatabase out runs only under testPerformance (TestCompress.java:51-55), never in TestAll's ci run
+
+# test() calls testSimple and testRandomized; testPerformance and testMemoryUsage run only from main().
+class TestFreeSpace store/TestFreeSpace.java test_free_space
+testSimple
+testRandomized
+
+# test() calls these 12; test(int, int, int) is testLoop's helper. Maps are tests' own BlockMap impls.
+class TestStreamStore store/TestStreamStore.java test_stream_store
+testMaxBlockKey
+testIOException = test_io_exception
+testSaveCount
+testExceptionDuringStore
+testReadCount out measures reads against the page cache size (setCacheSize, getMaxPageSize), not visible through h2-rs's MvStore
+testLarge
+testDetectIllegalId
+testTreeStructure
+testFormat
+testWithExistingData
+testWithFullMap
+testLoop
+
+# test() runs testStopCompact for retention times 10 and 100 ms and timeouts 100 and 1000 ms (keycloak-rs 1228).
+class TestMVStoreStopCompact store/TestMVStoreStopCompact.java test_mvstore_stop_compact
+testStopCompact
+
+# testCompact (with its R-tree map, keycloak-rs 1280; see the test file's header), testRollback ported.
+class TestMVStoreTool store/TestMVStoreTool.java test_mvstore_tool
+testCompact
+testDump out the tool's text output (MVStoreTool.dump), not a store behaviour (docs/upstream-tests.md)
+testRollback
+
+# test() runs testMap, which runs testOps 100 times with chained Random seeds (keycloak-rs 0686: MVStore.compact and
+# compactFile). testMap is the 100 chained runs; testOps is its first run (seed 0).
+class TestRandomMapOps store/TestRandomMapOps.java test_random_map_ops
+testMap
+testOps
+
+# test() runs 8 methods (docs/upstream-tests.md counts 10 declarations: test() itself and the testRandom(boolean)
+# overload are not counted; `render` draws a PNG for debugging and is never reached with the test's sizes).
+# keycloak-rs 1280.
+class TestMVRTree store/TestMVRTree.java test_mv_rtree
+testRemoveAll
+testRandomInsert
+testSpatialKey
+testExample
+testMany
+testSimple
+testRandom
+testRandomFind
+
+# test() as TestAll's file configuration runs it (not networked: testToDate and testToDateException run). Only the
+# user-defined aggregate calls and the TO_CHAR methods are ported so far.
+class TestFunctions db/TestFunctions.java test_functions
+testOverrideAlias
+testToDate
+testToDateException
+testVersion
+testFunctionTable
+testFunctionTableVarArgs
+testArray
+testArrayParameters
+testDefaultConnection
+testFunctionInSchema
+testGreatest
+testSource
+testDynamicArgumentAndReturn
+testUUID
+testWhiteSpacesInParameters
+testSchemaSearchPath
+testDeterministic
+testTransactionId
+testPrecision
+testVarArgs
+testAggregate
+testAggregateType
+testFunctions
+testDateTimeFunctions
+testFileRead
+testValue
+testNvl2
+testToCharFromDateTime
+testToCharFromNumber
+testToCharFromText
+testFileWrite
+testThatCurrentTimestampIsSane
+testThatCurrentTimestampStaysTheSameWithinATransaction
+testThatCurrentTimestampUpdatesOutsideATransaction
+testCompatibilityDateTime
+testAnnotationProcessorsOutput
+testSignal
+
+# test() in TestAll's file configuration. Only testTriggers is ported so far (keycloak-rs 0730: its AFTER triggers'
+# checkCommit). The Java-source and JavaScript triggers are out of scope (keycloak-rs 0712).
+class TestTriggersConstraints db/TestTriggersConstraints.java test_triggers_constraints
+testWrongDataType
+testTriggerDeadlock
+testTriggerAdapter
+testTriggerSelectEachRow
+testViewTrigger
+testViewTriggerGeneratedKeys
+testTriggerBeforeSelect
+testTriggerAlterTable
+testTriggerAsSource out Java-source triggers (AS '...') are not supported (keycloak-rs 0712)
+testTriggerAsJavascript out JavaScript-source triggers are not supported (keycloak-rs 0712)
+testTriggers
+testConstraints
+testCheckConstraintErrorMessage
+testMultiPartForeignKeys
+testConcurrent
+
+# testFsFileLock ported; the FileLock `.lock` file protocol (FILE, SOCKET) has no counterpart in h2-rs (keycloak-rs 1229).
+class TestFileLock unit/TestFileLock.java test_file_lock
+testFsFileLock
+testFutureModificationDate out org.h2.store.FileLock's .lock file with a future modification date; no such class (docs/upstream-tests.md)
+testSimple out FileLock FILE protocol on a .lock file, plain and async: (docs/upstream-tests.md)
+
+# test() with Rust child processes: socket and fs 4 children, default 50, none may open the held database.
+class TestFileLockProcess unit/TestFileLockProcess.java test_file_lock_process
+test = test_file_lock_process_socket test_file_lock_process_fs test_file_lock_process_default
+
+# The skipped methods of the class that otherwise runs in tests/h2_junit.rs (keycloak-rs 1231); the other methods are not
+# listed here, the networked harness runs them (testCloseDelay, testBackup, testCase) or skips them for the size (big).
+class TestOpenClose db/TestOpenClose.java test_open_close
+testErrorMessageLocked
+testErrorMessageWrongSplit out needs the split: file system (jdbc:h2:split:18:...); h2-rs has no pluggable file systems (docs/upstream-tests.md)
+testReconnectFast out names a DatabaseEventListener Java class in the URL; the embedded API has no listener seam (tests/test_open_close.rs reconnect_fast_statements keeps its statements)
+test1_1
+
+# area 9 (keycloak-rs 0664): TestBinaryOperation reads the optimised BinaryOperation's TypeInfo; here the result column of SQL.
+class TestBinaryOperation unit/TestBinaryOperation.java test_binary_operation
+testPlusMinus
+testMultiply
+testDivide
+
+# test() draws 10000 random LIKE patterns (seeded here) and compares CompareLike with a regular expression, through SQL.
+class TestPattern unit/TestPattern.java test_pattern
+testCompareModeReuse out asserts that CompareMode.getInstance returns the same Java object for equal arguments (an identity of a Java cache), nothing to observe through SQL
+testPattern
+
+# test() calls negate/add/subtract/multiply on Value objects; here the same operations in SQL.
+class TestOverflow unit/TestOverflow.java test_overflow
+test = test_overflow
+
+# The skipped method of the class that otherwise runs in tests/h2_junit.rs (keycloak-rs 0664); the other methods run there.
+# Area 9e-1 (keycloak-rs 1238): the client-only methods too (the harness runs them in the client JVM, no request to the server); SQL over upstream's inputs, or h2-rs's TypeInfo for the TypeInfo methods.
+class TestValue unit/TestValue.java test_value
+testLobComparison
+testCastTrim
+testDataType out ValueToObjectConverter2.classToType maps Java classes (String[].class, java.sql.Date, StringBuffer, ...) to a TypeInfo; no Java class, no SQL or embedded-API form
+testDouble = test_double_and_real
+testTimestamp
+testArray
+testUUID = test_uuid
+testModulusDouble
+testModulusDecimal
+testTypeInfo
+testH2Type
+testHigherType
+
+# Area 9e-2 (keycloak-rs 1239): the four client-only methods (H2's Value classes in the client JVM) as SQL over upstream's inputs; test1, test5 and testOrder run in tests/h2_junit.rs.
+class TestTimeStampWithTimeZone unit/TestTimeStampWithTimeZone.java test_time_stamp_with_time_zone
+test2
+test3
+test4
+testConversions = test_conversions
+
+# area 9 (keycloak-rs 0664): each assertion is an EXTRACT(ISODOW | ISO_WEEK | ISO_WEEK_YEAR FROM <literal>) over upstream's five literal types.
+class TestDateIso8601 unit/TestDateIso8601.java test_date_iso8601
+testIsoDayOfWeek
+testIsoWeekJanuary1thMonday
+testIsoWeekJanuary1thTuesday
+testIsoWeekJanuary1thWednesday
+testIsoWeekJanuary1thThursday
+testIsoWeekJanuary1thFriday
+testIsoWeekJanuary1thSaturday
+testIsoWeekJanuary1thSunday
+testIsoYearJanuary1thMonday
+testIsoYearJanuary1thTuesday
+testIsoYearJanuary1thWednesday
+testIsoYearJanuary1thThursday
+testIsoYearJanuary1thFriday
+testIsoYearJanuary1thSaturday
+testIsoYearJanuary1thSunday
+
+# TOKENS and the reserved-word lists are H2's data (tests/fixtures/test-keywords/, dumped from the real classes); test() runs
+# testParser (REGULAR and STRICT), testInformationSchema and testMetaData against h2-rs.
+class TestKeywords unit/TestKeywords.java test_keywords
+testParser = test_parser_regular_and_strict
+testInformationSchema
+testMetaData
+
+# ConnectionInfo's URL parts through the embedded connect and ConnectionInfo::parse (keycloak-rs 0664).
+class TestConnectionInfo unit/TestConnectionInfo.java test_connection_info
+testImplicitRelativePath
+testConnectInitError
+testConnectionInfo
+testName out new ConnectionInfo(name) and its canonical path with the other file separator: an object of H2's JDBC layer that h2-rs's ConnectionInfo (the parts Engine reads) does not model
+
+# TestCharsetCollator's ports sit in tests/set_collation.rs (the SET COLLATION work).
+class TestCharsetCollator unit/TestCharsetCollator.java set_collation
+testBasicComparison = charset_collators
+testNumberToCharacterComparison = charset_collators
+testLengthComparison = charset_collators
+testCreationFromCompareMode = charset_collators
+testCreationFromCompareModeWithInvalidCharset = errors
+testCaseInsensitive = charset_collators
+
+# TestSetCollation (keycloak-rs 1240): tests/set_collation.rs; the URL ones set `COLLATION` in the JDBC URL of a file database.
+class TestSetCollation db/TestSetCollation.java set_collation
+testDefaultCollator = default_collator
+testCp500Collator = cp500_collator
+testDeCollator = de_collator
+testUrlParameter = url_parameter
+testReopenDatabase = reopen_database
+testReopenDatabaseWithUrlParameter = reopen_database_with_url_parameter
+testReopenDatabaseWithDifferentCollationInUrl = reopen_database_with_different_collation_in_url
+testReopenDatabaseWithSameCollationInUrl = reopen_database_with_same_collation_in_url
+
+# The SQL-visible part of org.h2.security's tests (HASH, PASSWORD_HASH); keycloak-rs 0664.
+class TestSecurity unit/TestSecurity.java test_security
+testConnectWithHash
+testPBKDF2 out SHA256.getPBKDF2 of org.h2.security, no SQL or embedded-API form (the file-encryption key derivation it feeds is covered by the encrypted-database interop tests)
+testHMAC out SHA256.getHMAC of org.h2.security, no SQL or embedded-API form
+testOneSHA = test_one_sha
+testSHA3 = test_sha3
+testAES out org.h2.security.AES driven through CipherFactory.getBlockCipher, no SQL or embedded-API form
+testBlockCiphers out CipherFactory.getBlockCipher with AES and the FOG cipher, no SQL or embedded-API form
+
+# area 9b (keycloak-rs 1234): TestDate drives ValueDate/ValueTime/ValueTimestamp in the test JVM; each assertion SQL can reach is a statement over upstream's inputs (a calendar loop checked against the jar and java.util.GregorianCalendar).
+class TestDate unit/TestDate.java test_date
+testValueDate
+testValueTime
+testValueTimestamp
+testValueTimestampWithTimezone
+testValidDate
+testAbsoluteDay
+testCalculateLocalMillis out converts java.sql.Date over every JDK time zone and only prints its mismatches; java.sql.Date is a client-JVM type, nothing to observe through SQL
+testDateTimeUtils
+
+# area 9b (keycloak-rs 1234): TestDateTimeUtils calls DateTimeUtils/IntervalUtils statics; here the SQL that reaches them, over upstream's inputs.
+class TestDateTimeUtils unit/TestDateTimeUtils.java test_date_time_utils
+testParseTimeNanosDB2Format = test_parse_time_nanos_db2_format
+testDayOfWeek
+testWeekOfYear = test_week_of_year
+testDateValueFromDenormalizedDate out DateTimeUtils.dateValueFromDenormalizedDate is an internal helper (month and day outside their ranges); no SQL statement passes it such values
+testUTC2Value out LegacyDateTimeUtils over java.sql.Timestamp and TimeZone.setDefault in the client JVM; TestDateStorage runs the SQL time-zone conversions
+testConvertScale
+testParseInterval
+testGetTimeZoneOffset
+
+# area 9c (keycloak-rs 1235): TestDateTimeTemplate drives DateTimeTemplate.of/format/parse with a fixed CastDataProvider; ported 1:1 over h2-rs's DateTimeTemplate and date_time::with_provider (the fixed current timestamp).
+class TestDateTimeTemplate unit/TestDateTimeTemplate.java test_date_time_template
+testDate
+testTime
+testTimeTz
+testTimestamp
+testTimestampTz
+testInvalidCombinations
+testInvalidDelimiters
+testInvalidFields
+testInvalidTemplates
+testOutOfRange
+testParseErrors
+
+# area 9c (keycloak-rs 1235): TestInterval drives org.h2.api.Interval (a client class); the cases run as the engine's INTERVAL values (format, getters, SQL literal and EXTRACT), and a Java probe ran the same 191 cases through the real Interval on the jar.
+class TestInterval unit/TestInterval.java test_interval
+testOfYears
+testOfMonths
+testOfDays
+testOfHours
+testOfMinutes
+testOfSeconds
+testOfSeconds2
+testOfNanos
+testOfYearsMonths
+testOfDaysHours
+testOfDaysHoursMinutes
+testOfDaysHoursMinutesSeconds
+testOfHoursMinutes
+testOfHoursMinutesSeconds
+testOfMinutesSeconds
+
+# area 9d (keycloak-rs 1236): TestScriptReader over command::runscript::ScriptReader (upstream's inputs; testRandom is upstream's generator on java.util.Random seed 10); a jar probe agreed on testCommon and the remark flags.
+class TestScriptReader unit/TestScriptReader.java test_script_reader
+testCommon
+testRandom
+
+# area 9d: TestStringUtils through the SQL functions that call StringUtils (X'..' literal, RAWTOHEX, LPAD/RPAD, XML*, TRIM, REPLACE) and util::string_utils for javaEncode/javaDecode; every SQL form was probed on the jar.
+class TestStringUtils unit/TestStringUtils.java test_string_utils
+testParseUInt31 out StringUtils.parseUInt31 is internal to H2's date/time literal parsing; no SQL or embedded-API form that exposes its bounds
+testHex
+testXML = test_xml
+testSplit out StringUtils.arraySplit/arrayCombine are the tools' option-string helpers; no SQL or embedded-API form
+testJavaString
+testURL out StringUtils.urlDecode serves the web console and the JDBC URL of tools; compared there with java.net.URLDecoder, no SQL form
+testPad
+testReplaceAll
+testTrim
+testTrimSubstring out StringUtils.trimSubstring is the console's and the metadata queries' helper; no SQL form
+testTruncateString out StringUtils.truncateString is not reached by CAST or any SQL function (the jar's CAST of a surrogate pair to VARCHAR(2) keeps a lone surrogate)
+
+# area 9d: TestJsonUtils over util::json (parse_str/parse_bytes, to_text, to_bytes, item_type, has_unique_keys, encode_string_text). Red first: supplementary characters came out as U+FFFD pairs from to_text.
+class TestJsonUtils unit/TestJsonUtils.java test_json_utils
+testTargetErrorDetection out drives JSONTarget implementations as event consumers (endObject() before startObject()); util::json parses to a tree and has no target API
+testSourcesAndTargets
+testUtfError
+testLongNesting
+testEncodeString
+
+# area 9d: TestGeometryUtils over util::geometry, expected values from H2's own EWKTUtils/EWKBUtils/GeometryUtils on the jar (JTS is not a dependency); the JTS-object assertions are not ported.
+class TestGeometryUtils unit/TestGeometryUtils.java test_geometry_utils
+testPoint
+testLineString
+testPolygon
+testMultiPoint
+testMultiLineString
+testMultiPolygon
+testGeometryCollection
+testEmptyPoint
+testDimensionXY = test_dimension_xy
+testDimensionZ
+testDimensionM
+testDimensionZM = test_dimension_zm
+testFiniteOnly
+testSRID = test_srid
+testIntersectionAndUnion
+testMixedGeometries
+
+# test() runs 16 methods; testInterruptReopenAsync and testInterruptReopenRetryNIO are out. The threads share a
+# SharedMvStore and take its lock per call (the file header lists the other differences; keycloak-rs 1245).
+class TestMVStoreConcurrent store/TestMVStoreConcurrent.java test_mvstore_concurrent
+testInterruptReopenAsync out Java thread interruption of an NIO channel (the async: file system), no counterpart in this store
+testInterruptReopenRetryNIO out Java thread interruption of an NIO channel (the retry: file system), no counterpart in this store
+testConcurrentSaveCompact
+testConcurrentDataType
+testConcurrentAutoCommitAndChange
+testConcurrentReplaceAndRead
+testConcurrentChangeAndCompact
+testConcurrentChangeAndGetVersion
+testConcurrentFree
+testConcurrentStoreAndRemoveMap
+testConcurrentStoreAndClose
+testConcurrentOnlineBackup
+testConcurrentMap
+testConcurrentIterate
+testConcurrentWrite
+testConcurrentRead
+
+# keycloak-rs 1316: the methods that return before their body under the networked harness (`config.networked`,
+# `config.lazy && config.networked`) or run H2's own engine in the client JVM there; the other methods of these classes
+# are not listed here, the harness runs them. The methods of TestOptimizations after `if (config.networked) return;`
+# (`:68`) are the ported ones; testOptimizeInJoinSelect registers a Java static method as an alias (skip.txt), its
+# statement is ported without the alias.
+class TestOptimizations db/TestOptimizations.java test_optimizations_1316
+testOptimizeInJoinSelect = optimize_in_join_select_without_the_alias
+testOptimizeInJoin
+testMultiColumnRangeQuery
+testDistinctOptimization
+testQueryCacheTimestamp
+testQueryCacheSpeed
+testQueryCache = test_query_cache_optimized test_query_cache_not_optimized
+testIn
+testMinMaxCountOptimization = test_min_max_count_optimization_memory_table test_min_max_count_optimization_persistent_table
+testOrderedIndexes
+testIndexUseDespiteNullsFirst
+testConvertOrToIn
+testConditionAndOrDistributiveLaw
+
+class TestCases db/TestCases.java test_cases_1316
+testDisconnect
+testDoubleRecovery
+
+class TestIndex db/TestIndex.java test_index_1316
+testEnumIndex
+
+class TestGeneralCommonTableQueries db/TestGeneralCommonTableQueries.java test_general_common_table_queries_1316
+testSimple3RowRecursiveQueryWithLazyEval = test_simple3_row_recursive_query_with_lazy_eval
+
+# testMVStore runs without and with partial writes over FilePathReorderWrites (keycloak-rs 0666; the fault layer is
+# tests/common/fault_fs.rs over MvStore::open_on_file, feature fault-injection). testFileSystem tests the Java class
+# FilePathReorderWrites itself.
+class TestReorderWrites poweroff/TestReorderWrites.java test_reorder_writes
+testMVStore = test_mv_store_without_partial_writes test_mv_store_with_partial_writes
+testFileSystem out tests FilePathReorderWrites, a class of H2's test tree, not h2-rs (docs/upstream-tests.md section 4.8)
+
+# test() runs the disk-full sweep over FilePathUnstable for 10 seeds; its second run (partial writes) is config.big
+# only and ported as test_with_partial_writes. reopen_keeps_a_consistent_store is h2-rs's own (keycloak-rs 0666).
+class TestKillProcessWhileWriting store/TestKillProcessWhileWriting.java test_kill_process_while_writing
+test = test
+
+# test() starts a child process (this test binary, tests/common/child_process.rs) that runs random statements against a
+# file database, kills it after `#Running` and reopens, 2 rounds (getSize(2, 15), config.big off); kill_restart_child
+# is the child's main(). Keycloak-rs 1334.
+class TestKillRestart synth/TestKillRestart.java test_kill_restart
+test = test_kill_restart kill_restart_child
+
+# Same with a child over 1 to 5 connections; the parent backs the files up, reopens, checks every TEST<i> in both scan
+# orders, DROP ALL OBJECTS, reopens (3 rounds); kill_restart_multi_child is the child's test(String...). Keycloak-rs 1334.
+class TestKillRestartMulti synth/TestKillRestartMulti.java test_kill_restart_multi
+test = test_kill_restart_multi kill_restart_multi_child
+
+# test() is the disk-full sweep over `unstable:memFS:` (FilePathUnstable, partial writes) with SCRIPT TO 'memFS:test.sql'
+# after each failure. The SQL engine opens its store on the file layer of tests/common/fault_fs.rs through
+# h2database::engine::file_layer (feature fault-injection). Keycloak-rs 1331.
+class TestDiskFull synth/TestDiskFull.java test_disk_full
+test = test
+
+# `Database.setPowerOffCount` / `setInitialPowerOffCount` (feature fault-injection) over `memFS:`; the default
+# configuration (not big, not networked, not memory). testRun is the helper testPersistentTables runs, ported inside it.
+# Keycloak-rs 1331.
+class TestPowerOff db/TestPowerOff.java test_power_off
+testLobCrash
+testSummaryCrash
+testCrash
+testShutdown
+testMemoryTables
+testPersistentTables
+testRun = test_persistent_tables

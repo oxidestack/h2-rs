@@ -1,0 +1,3 @@
+This crate is a Rust port of the H2 Database Engine 2.3.230 (https://github.com/h2database/h2database),
+Copyright 2004-2024 H2 Group, multiple-licensed under the MPL 2.0 and the EPL 1.0.
+The ported behaviour and any test inputs taken from it remain under those licenses.

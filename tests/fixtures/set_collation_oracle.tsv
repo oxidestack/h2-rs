@@ -1,0 +1,45 @@
+# strings: a|A|b|B|ä|z|ö|i|I|İ|ab|1|$|e|é|cote|coté|côte|côté|ch|d|ü|u|aa|Ä|<null>
+EN	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+EN STRENGTH PRIMARY	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|ü|u|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|ü|u|z
+EN STRENGTH SECONDARY	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+EN STRENGTH IDENTICAL	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+DE	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+DE_DE	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+GERMAN	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+GERMAN_GERMANY	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+FRENCH	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|côte|coté|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|côte|coté|côté|d|e|é|i|I|İ|ö|u|ü|z
+FR_CA	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|côte|coté|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|côte|coté|côté|d|e|é|i|I|İ|ö|u|ü|z
+SWEDISH	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö
+SV	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö
+ES	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+SPANISH	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+DA	<null>|$|1|A|a|ab|B|b|ch|cote|coté|côte|côté|d|e|é|I|İ|i|u|ü|z|Ä|ä|ö|aa	<null>|$|1|A|a|ab|b|B|ch|cote|coté|côte|côté|d|e|é|I|İ|i|u|ü|z|ä|Ä|ö|aa
+NB	<null>|$|1|a|A|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö|aa	<null>|$|1|a|A|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö|aa
+FI	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö	<null>|$|1|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|u|ü|z|ä|Ä|ö
+PL	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+CS	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|cote|coté|côte|côté|d|e|é|ch|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|cote|coté|côte|côté|d|e|é|ch|i|I|İ|ö|u|ü|z
+HU	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+RU	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+RUSSIAN	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+EL	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+JA	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+ZH	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+KO	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+DEFAULT_DE	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+ge	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z	<null>|$|1|a|A|ä|Ä|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|é|i|I|İ|ö|u|ü|z
+CHARSET_CP500	<null>|a|aa|ab|b|ch|cote|coté|côte|côté|d|e|i|u|z|A|B|I|ö|ü|1|İ|ä|é|$|Ä	<null>|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|i|I|u|z|ö|1|ü|İ|$|ä|Ä|é
+CHARSET_UTF8	<null>|Ä|ä|é|ö|ü|İ|$|1|A|B|I|a|aa|ab|b|côté|côte|ch|coté|cote|d|e|i|u|z	<null>|ä|Ä|é|ö|ü|İ|$|1|a|A|aa|ab|b|B|côté|côte|ch|coté|cote|d|e|i|I|u|z
+CHARSET_CP500 STRENGTH SECONDARY	<null>|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|i|I|u|z|ö|1|ü|İ|$|ä|Ä|é	<null>|a|A|aa|ab|b|B|ch|cote|coté|côte|côté|d|e|i|I|u|z|ö|1|ü|İ|$|ä|Ä|é
+CHARSET_UTF8 STRENGTH PRIMARY	<null>|ä|Ä|é|ö|ü|İ|$|1|a|A|aa|ab|b|B|côté|côte|ch|coté|cote|d|e|i|I|u|z	<null>|ä|Ä|é|ö|ü|İ|$|1|a|A|aa|ab|b|B|côté|côte|ch|coté|cote|d|e|i|I|u|z
+# strings: i|I|ı|İ|c|ç|C|Ç|g|ğ|G|Ğ|s|ş|S|Ş|o|ö|u|ü|h|j|z|ab|aı|aI|<null>
+TR	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|ı|I|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+TURKISH	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|ı|I|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+TURKISH STRENGTH SECONDARY	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+TURKISH STRENGTH PRIMARY	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+TURKISH STRENGTH IDENTICAL	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|ı|I|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+DEFAULT_TURKISH STRENGTH SECONDARY	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z	<null>|ab|aı|aI|c|C|ç|Ç|g|G|ğ|Ğ|h|I|ı|i|İ|j|o|ö|s|S|ş|Ş|u|ü|z
+# strings: ß|ss|SS|st|sz|ä|a|ae|ö|o|oe|ü|u|ue|Ä|<null>
+DE	<null>|a|ä|Ä|ae|o|ö|oe|ss|SS|ß|st|sz|u|ü|ue	<null>|a|ä|Ä|ae|o|ö|oe|ß|ss|SS|st|sz|u|ü|ue
+DE STRENGTH PRIMARY	<null>|ä|a|Ä|ae|ö|o|oe|ß|ss|SS|st|sz|ü|u|ue	<null>|ä|a|Ä|ae|ö|o|oe|ß|ss|SS|st|sz|ü|u|ue
+DE STRENGTH IDENTICAL	<null>|a|ä|Ä|ae|o|ö|oe|ss|SS|ß|st|sz|u|ü|ue	<null>|a|ä|Ä|ae|o|ö|oe|ß|ss|SS|st|sz|u|ü|ue
+DEFAULT_DE	<null>|a|ä|Ä|ae|o|ö|oe|ss|SS|ß|st|sz|u|ü|ue	<null>|a|ä|Ä|ae|o|ö|oe|ß|ss|SS|st|sz|u|ü|ue

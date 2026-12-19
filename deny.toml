@@ -1,0 +1,74 @@
+# cargo-deny configuration: the licence gate (the `licenses` job on both forges, `make deny`).
+#
+# h2-rs is built to become part of a CNCF project, so every crate in its graph must carry a
+# licence on the CNCF allowed third-party licence policy
+# (https://github.com/cncf/foundation/blob/main/policies-guidance/allowed-third-party-license-policy.md). Anything
+# else needs a Governing Board exception (https://exceptions.cncf.io) and is listed below as a named exception, each
+# citing the ticket that settles it. A new crate with any other licence fails `cargo deny check licenses`: it is not
+# added (or it gets its own ticket and entry here), and `allow` is never widened to make the gate green. The `allow`
+# block is keycloak-rs's (its deny.toml), copied verbatim.
+
+[graph]
+# Every feature, so a dependency behind a non-default feature is still checked.
+all-features = true
+
+[licenses]
+# The CNCF allowlist, exactly. `Apache-2.0 WITH LLVM-exception` is not on it; crates offering it also offer plain
+# Apache-2.0 or MIT, which is what they are used under.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "PostgreSQL",
+    "Python-2.0",
+    "PSF-2.0",
+    "X11",
+    "UPL-1.0",
+    "0BSD",
+    "OpenSSL",
+]
+# The allowlist is the policy, not the licences the graph happens to use today.
+unused-allowed-license = "allow"
+confidence-threshold = 0.93
+
+# Each exception names one crate and allows only the licence it needs; the rest of its expression (an `AND`) must still
+# be allowlisted. An exception that no longer matches a crate in the graph is reported, and is then deleted here.
+exceptions = [
+    # MPL-2.0 OR EPL-1.0, used as MPL-2.0: this crate itself, the H2 2.3.230 port (H2's own licence, kept as the
+    # licence of a port of its source). User decision 2026-10-28: h2-rs stays a separate
+    # MPL-2.0 repository consumed unmodified, and a CNCF Governing Board exception is requested for it.
+    { crate = "h2database", allow = ["MPL-2.0"] },
+
+    # Unicode-3.0. The ICU4X family under `icu_collator`, which `SET COLLATION` uses for locale collations (keycloak-rs
+    # an earlier change); the same exceptions keycloak-rs's deny.toml carries for ICU4X under `idna` (its an earlier change): an
+    # existing exception, or replacement by an allowlisted collation implementation.
+    { crate = "icu_collator", allow = ["Unicode-3.0"] },
+    { crate = "icu_collator_data", allow = ["Unicode-3.0"] },
+    { crate = "icu_collections", allow = ["Unicode-3.0"] },
+    { crate = "icu_locale_core", allow = ["Unicode-3.0"] },
+    { crate = "icu_locale_fallback", allow = ["Unicode-3.0"] },
+    { crate = "icu_locale_fallback_data", allow = ["Unicode-3.0"] },
+    { crate = "icu_normalizer", allow = ["Unicode-3.0"] },
+    { crate = "icu_normalizer_data", allow = ["Unicode-3.0"] },
+    { crate = "icu_properties", allow = ["Unicode-3.0"] },
+    { crate = "icu_provider", allow = ["Unicode-3.0"] },
+    { crate = "litemap", allow = ["Unicode-3.0"] },
+    { crate = "potential_utf", allow = ["Unicode-3.0"] },
+    { crate = "tinystr", allow = ["Unicode-3.0"] },
+    { crate = "writeable", allow = ["Unicode-3.0"] },
+    { crate = "yoke", allow = ["Unicode-3.0"] },
+    { crate = "yoke-derive", allow = ["Unicode-3.0"] },
+    { crate = "zerofrom", allow = ["Unicode-3.0"] },
+    { crate = "zerofrom-derive", allow = ["Unicode-3.0"] },
+    { crate = "zerotrie", allow = ["Unicode-3.0"] },
+    { crate = "zerovec", allow = ["Unicode-3.0"] },
+    { crate = "zerovec-derive", allow = ["Unicode-3.0"] },
+
+    # (MIT OR Apache-2.0) AND Unicode-3.0: the Unicode data tables inside unicode-ident (under proc-macro2, and so under
+    # the ICU4X derive crates); keycloak-rs's deny.toml carries the same exception.
+    { crate = "unicode-ident", allow = ["Unicode-3.0"] },
+]

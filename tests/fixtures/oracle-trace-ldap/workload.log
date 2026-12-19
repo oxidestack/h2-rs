@@ -1,0 +1,126 @@
+== admin token (password grant, admin-cli)
+POST /realms/master/protocol/openid-connect/token -> 200
+== admin reads
+GET /admin/realms -> 200
+GET /admin/realms/master -> 200
+GET /admin/realms/master/clients -> 200
+GET /admin/realms/master/users -> 200
+GET /admin/realms/master/roles -> 200
+GET /admin/serverinfo -> 200
+== realm, client
+POST /admin/realms -> 201
+POST /admin/realms/ldp/clients -> 201
+POST /admin/realms/ldp/roles -> 201
+POST /admin/realms/ldp/groups -> 201
+GET /admin/realms/ldp -> 200
+== connection tests
+POST /admin/realms/ldp/testLDAPConnection -> 204
+POST /admin/realms/ldp/testLDAPConnection -> 204
+POST /admin/realms/ldp/testLDAPConnection -> 400
+== the provider (WRITABLE, registrations synced, periodic sync) with its default mappers
+POST /admin/realms/ldp/components -> 201
+GET /admin/realms/ldp/components?parent=b45dbab1-462e-46b7-8f41-70fd89b2ebdd&type=org.keycloak.storage.UserStorageProvider -> 200
+GET /admin/realms/ldp/components/ChuPL68PRFK_Ys_APS-drg -> 200
+GET /admin/realms/ldp/components?parent=ChuPL68PRFK_Ys_APS-drg&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper -> 200
+== mappers
+POST /admin/realms/ldp/components -> 201
+POST /admin/realms/ldp/components -> 201
+POST /admin/realms/ldp/components -> 201
+POST /admin/realms/ldp/components -> 201
+POST /admin/realms/ldp/components -> 201
+POST /admin/realms/ldp/components -> 201
+GET /admin/realms/ldp/components?parent=ChuPL68PRFK_Ys_APS-drg&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper -> 200
+== login imports a user on demand
+POST /realms/ldp/protocol/openid-connect/token -> 200
+POST /realms/ldp/protocol/openid-connect/token -> 401
+POST /realms/ldp/protocol/openid-connect/token -> 401
+GET /admin/realms/ldp/users?username=jbrown&exact=true -> 200
+GET /admin/realms/ldp/users/count -> 200
+== full sync, changed sync
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/sync?action=triggerFullSync -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/sync?action=triggerChangedUsersSync -> 200
+GET /admin/realms/ldp/users?search=*&first=0&max=20 -> 200
+GET /admin/realms/ldp/users/count -> 200
+GET /admin/realms/ldp/users?username=jbrown&exact=true -> 200
+GET /admin/realms/ldp/users?username=bwilson&exact=true -> 200
+GET /admin/realms/ldp/users?username=carol&exact=true -> 200
+GET /admin/realms/ldp/users?username=dave&exact=true -> 200
+GET /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d -> 200
+GET /admin/realms/ldp/users/329a36ee-67d7-41f5-806a-e48f3798ca85 -> 200
+GET /admin/realms/ldp/users?q=postalCode:10001 -> 200
+GET /admin/realms/ldp/users?email=carol@keycloak.org&exact=true -> 200
+GET /admin/realms/ldp/users?firstName=Bruce&lastName=Wilson -> 200
+GET /admin/realms/ldp/users/2511b060-d760-45b7-be5c-d00a5745c43b/role-mappings/realm -> 200
+GET /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d/role-mappings -> 200
+GET /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d/groups -> 200
+GET /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7/credentials -> 200
+== mapper syncs
+GET /admin/realms/ldp/components?parent=ChuPL68PRFK_Ys_APS-drg&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper&name=groups -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/21875f71-ae79-471f-97ca-e9d89e6e4da8/sync?direction=fedToKeycloak -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/21875f71-ae79-471f-97ca-e9d89e6e4da8/sync?direction=keycloakToFed -> 200
+GET /admin/realms/ldp/components?parent=ChuPL68PRFK_Ys_APS-drg&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper&name=realm%20roles -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/2c6c02da-444c-4da8-b14a-5976850257ba/sync?direction=fedToKeycloak -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/2c6c02da-444c-4da8-b14a-5976850257ba/sync?direction=keycloakToFed -> 200
+GET /admin/realms/ldp/components?parent=ChuPL68PRFK_Ys_APS-drg&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper&name=finance%20roles -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/284a4951-0e2e-44ce-b573-891111f43178/sync?direction=fedToKeycloak -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/mappers/284a4951-0e2e-44ce-b573-891111f43178/sync?direction=keycloakToFed -> 200
+GET /admin/realms/ldp/groups -> 200
+GET /admin/realms/ldp/roles -> 200
+GET /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7/groups -> 200
+GET /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d/role-mappings/realm/composite -> 200
+== writable edits
+POST /admin/realms/ldp/users -> 201
+GET /admin/realms/ldp/users?username=zed&exact=true -> 200
+GET /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65 -> 200
+POST /realms/ldp/protocol/openid-connect/token -> 200
+PUT /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65 -> 400
+PUT /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7 -> 400
+PUT /admin/realms/ldp/users/2511b060-d760-45b7-be5c-d00a5745c43b/reset-password -> 204
+POST /realms/ldp/protocol/openid-connect/token -> 200
+POST /realms/ldp/protocol/openid-connect/token -> 401
+POST /admin/realms/ldp/users -> 409
+GET /admin/realms/ldp/groups?search=kc-group&exact=true -> 200
+PUT /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65/groups/e6977d1c-c7ee-48c8-9f5e-ecf54dc9e863 -> 204
+GET /admin/realms/ldp/roles/kc-role -> 200
+POST /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65/role-mappings/realm -> 204
+GET /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65/role-mappings/realm/composite -> 200
+GET /admin/realms/ldp/roles/ldap-admin -> 200
+POST /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7/role-mappings/realm -> 204
+GET /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7/role-mappings/realm -> 200
+DELETE /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7/role-mappings/realm -> 204
+GET /admin/realms/ldp/groups?search=f-three&exact=true -> 200
+PUT /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d/groups/b85125de-2102-474d-982e-0d7fe87792ed -> 204
+GET /admin/realms/ldp/groups/b85125de-2102-474d-982e-0d7fe87792ed/members -> 200
+DELETE /admin/realms/ldp/users/329a36ee-67d7-41f5-806a-e48f3798ca85/groups/b85125de-2102-474d-982e-0d7fe87792ed -> 204
+GET /admin/realms/ldp/users/329a36ee-67d7-41f5-806a-e48f3798ca85/groups -> 200
+DELETE /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65/groups/e6977d1c-c7ee-48c8-9f5e-ecf54dc9e863 -> 204
+DELETE /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65 -> 204
+GET /admin/realms/ldp/users/e0aeadd2-b67a-4315-99db-dac11d3e7a65 -> 404
+POST /admin/realms/ldp/clear-user-cache -> 204
+GET /admin/realms/ldp/users/ac6e2fe5-fa70-483c-9264-104b7e29e4d7 -> 200
+== periodic sync
+PUT /admin/realms/ldp/components/ChuPL68PRFK_Ys_APS-drg -> 204
+PUT /admin/realms/ldp/components/ChuPL68PRFK_Ys_APS-drg -> 204
+== read-only mode
+PUT /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d -> 400
+PUT /admin/realms/ldp/users/fa5d7c0b-5ff0-4aab-828c-f3870b014c4d/reset-password -> 400
+POST /realms/ldp/protocol/openid-connect/token -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/sync?action=triggerFullSync -> 200
+== unsynced mode, unlink, remove imported
+PUT /admin/realms/ldp/components/ChuPL68PRFK_Ys_APS-drg -> 204
+PUT /admin/realms/ldp/users/2511b060-d760-45b7-be5c-d00a5745c43b/reset-password -> 204
+POST /realms/ldp/protocol/openid-connect/token -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/unlink-users -> 204
+GET /admin/realms/ldp/users?search=* -> 200
+POST /admin/realms/ldp/user-storage/ChuPL68PRFK_Ys_APS-drg/remove-imported-users -> 204
+GET /admin/realms/ldp/users/count -> 200
+POST /realms/ldp/protocol/openid-connect/token -> 401
+== export, events
+POST /admin/realms/ldp/partial-export?exportClients=true&exportGroupsAndRoles=true -> 200
+GET /admin/realms/ldp/events?first=0&max=30 -> 200
+GET /admin/realms/ldp/admin-events?first=0&max=30 -> 200
+== deletes
+DELETE /admin/realms/ldp/components/ChuPL68PRFK_Ys_APS-drg -> 204
+GET /admin/realms/ldp/users/count -> 200
+DELETE /admin/realms/ldp -> 204
+== clean stop

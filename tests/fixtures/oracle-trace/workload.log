@@ -1,0 +1,39 @@
+== admin token (password grant, admin-cli)
+POST /realms/master/protocol/openid-connect/token -> 200
+== admin reads
+GET /admin/realms -> 200
+GET /admin/realms/master -> 200
+GET /admin/realms/master/clients -> 200
+GET /admin/realms/master/users -> 200
+GET /admin/realms/master/roles -> 200
+GET /admin/serverinfo -> 200
+== realm, client, roles, group, user
+POST /admin/realms -> 201
+POST /admin/realms/trace/clients -> 201
+POST /admin/realms/trace/roles -> 201
+POST /admin/realms/trace/groups -> 201
+POST /admin/realms/trace/users -> 201
+GET /admin/realms/trace/users?username=alice&exact=true -> 200
+GET /admin/realms/trace/groups -> 200
+GET /admin/realms/trace/roles/reader -> 200
+POST /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8/role-mappings/realm -> 204
+PUT /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8/groups/bf23291f-5fec-4111-aadd-17f1c21a77c1 -> 204
+PUT /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8 -> 204
+GET /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8 -> 200
+GET /admin/realms/trace/users?search=ali -> 200
+GET /admin/realms/trace/users/count -> 200
+== tokens in the new realm
+POST /realms/trace/protocol/openid-connect/token -> 200
+POST /realms/trace/protocol/openid-connect/token -> 401
+GET /realms/trace/protocol/openid-connect/userinfo -> 200
+POST /realms/trace/protocol/openid-connect/token/introspect -> 200
+POST /realms/trace/protocol/openid-connect/token -> 200
+POST /realms/trace/protocol/openid-connect/token -> 200
+POST /realms/trace/protocol/openid-connect/logout -> 204
+GET /realms/trace/.well-known/openid-configuration -> 200
+GET /realms/trace/protocol/openid-connect/certs -> 200
+== deletes
+DELETE /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8/groups/bf23291f-5fec-4111-aadd-17f1c21a77c1 -> 204
+DELETE /admin/realms/trace/users/e81d3899-dec7-4784-86fc-f20caf7731e8 -> 204
+DELETE /admin/realms/trace -> 204
+== clean stop

@@ -1,0 +1,7 @@
+# Methods whose assertion races the clock: `<DeclaringClass>.<method> <reason>`. When one of them fails, tests/h2_junit.rs
+# runs its class again, in a fresh directory against a fresh server, up to 3 runs in all (the last run is the result;
+# nothing is mixed between runs, and a method that fails every time fails). Every entry names how H2 2.3.230's own
+# server loses the same way, because a method is listed only when the jar fails it under a host stall too
+# (keycloak-rs 1340: a SIGSTOP/SIGCONT stall of the server process, the same assertion text as the failed pins).
+TestQueryCache.test1 times 1005 prepares and asserts that at least two of the last three, which take the query from the cache, beat the one that parsed it (a: 2 is not smaller than b: 1): the parse is ~6 ms and a hit ~2.5 ms, so a stall of 4+ ms in two of the three loses; H2's own server fails it with a 20 ms server stall every 1 ms (1 of 3 runs); testClearingCacheWithTableStructureChanges then fails because test1 stopped before its `drop table test`
+TestMvccMultiThreaded.testConcurrentUpdate two sessions take `select ... for update` in turn under TestAll's LOCK_TIMEOUT=50: a thread or the server stalled for 50 ms while it holds the lock gives `Timeout trying to lock table "TEST"`; H2's own server fails it with an 80 ms stall every 40 ms (2 of 2 runs)
