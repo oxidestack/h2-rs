@@ -368,6 +368,54 @@ impl IoCounters {
     }
 }
 
+/// The decoded pages read or written, bounded by the bytes of their encoded form (`PAGE_CACHE_BUDGET`), oldest
+/// first out. `MVStore.cache` is a LIRS cache of `cacheSize` MB (16 by default); counting entries instead let a
+/// long-running store keep tens of thousands of decoded pages, each several times its encoded size.
+#[derive(Default)]
+struct PageCache {
+    map: HashMap<i64, (Arc<Page>, usize)>,
+    order: std::collections::VecDeque<i64>,
+    bytes: usize,
+}
+
+/// Encoded bytes of pages the cache keeps (the decoded form takes a few times as much).
+const PAGE_CACHE_BUDGET: usize = 32 << 20;
+
+impl PageCache {
+    fn get(&self, pos: i64) -> Option<&Arc<Page>> {
+        self.map.get(&pos).map(|e| &e.0)
+    }
+
+    fn insert(&mut self, pos: i64, page: Arc<Page>, weight: usize) {
+        let weight = weight.max(512);
+        if let Some(old) = self.map.insert(pos, (page, weight)) {
+            self.bytes -= old.1;
+        } else {
+            self.order.push_back(pos);
+        }
+        self.bytes += weight;
+        while self.bytes > PAGE_CACHE_BUDGET {
+            let Some(oldest) = self.order.pop_front() else { break };
+            if oldest == pos {
+                self.order.push_back(oldest);
+                if self.order.len() == 1 {
+                    break;
+                }
+                continue;
+            }
+            if let Some(e) = self.map.remove(&oldest) {
+                self.bytes -= e.1;
+            }
+        }
+    }
+
+    fn clear(&mut self) {
+        self.map.clear();
+        self.order.clear();
+        self.bytes = 0;
+    }
+}
+
 pub struct MvStore {
     file: Backing,
     io_counters: Arc<IoCounters>,
@@ -393,7 +441,7 @@ pub struct MvStore {
     meta_changed: bool,
     removed_pages: Vec<RemovedPage>,
     toc_cache: RefCell<HashMap<i32, Arc<Vec<i64>>>>,
-    page_cache: RefCell<HashMap<i64, Arc<Page>>>,
+    page_cache: RefCell<PageCache>,
     compressors: RefCell<Compressors>,
     last_time_absolute: i64,
     closed: bool,
@@ -584,7 +632,7 @@ impl MvStore {
             meta_changed: false,
             removed_pages: Vec::new(),
             toc_cache: RefCell::new(HashMap::new()),
-            page_cache: RefCell::new(HashMap::new()),
+            page_cache: RefCell::new(PageCache::default()),
             compressors: RefCell::new(Compressors {
                 fast: crate::compress::CompressLZF::new(),
                 high: crate::compress::CompressDeflate,
@@ -2457,7 +2505,7 @@ impl MvStore {
         if !super::data_utils::is_page_saved(pos) {
             return Err(mv_error!(ERROR_FILE_CORRUPT, "Position 0"));
         }
-        if let Some(p) = self.page_cache.borrow().get(&pos) {
+        if let Some(p) = self.page_cache.borrow().get(pos) {
             if p.map_id == def.id {
                 return Ok(p.clone());
             }
@@ -2489,11 +2537,7 @@ impl MvStore {
             Err(e) => return Err(e),
         };
         let page = Arc::new(page);
-        let mut cache = self.page_cache.borrow_mut();
-        if cache.len() > 65_536 {
-            cache.clear();
-        }
-        cache.insert(pos, page.clone());
+        self.page_cache.borrow_mut().insert(pos, page.clone(), bytes.len());
         Ok(page)
     }
 
@@ -2828,7 +2872,7 @@ impl MvStore {
             buff.set_position(old);
         }
         let p = Arc::new(p);
-        self.page_cache.borrow_mut().insert(p.pos, p.clone());
+        self.page_cache.borrow_mut().insert(p.pos, p.clone(), page_length as usize);
         Ok(p)
     }
 
